@@ -1,73 +1,52 @@
-# Pedro Klein — Personal Page
+# Pedro Klein — Personal Portfolio
 
-Página pessoal com tema terminal/retro, construída em **Elm** e pronta para hospedar no **GitHub Pages**.
+Retro green terminal-themed personal portfolio built with **Elm** and standalone **HTML/CSS/JS**, ready to host on **GitHub Pages**.
 
-## Estrutura
+## Features
 
-```
+- **Bilingual (EN / PT)** — defaults to English with an instant `EN / PT` language switcher in the header
+- **Interactive terminal UI** — typewriter boot sequence (`whoami`, `/etc/pedro-release`, `~/skills/`, `career.service`, `~/.contact`) and shell-style section navigation (`about.sh`, `experience.sh`, `skills.sh`, `contact.sh`)
+- **Zero-build deploy** — standalone `index.html` works out of the box with no dependencies
+- **Dynamic footer year** — automatically reflects the current year
+- **Responsive layout** — adapts cleanly to desktop and mobile screens
+
+## Structure
+
+```text
 /
-├── index.html        ← versão standalone (sem build necessário)
-├── elm.json          ← projeto Elm
+├── index.html       # Standalone version (no build required)
+├── Main.elm         # Elm source code (EN / PT)
 └── src/
-    └── Main.elm      ← código-fonte Elm
+    └── elm.json     # Elm project configuration
 ```
 
----
+## Deploy (GitHub Pages)
 
-## Opção 1 — Deploy direto (sem compilar Elm)
+`index.html` is ready to serve with zero dependencies:
 
-O `index.html` já está pronto e funciona sem nenhuma dependência.  
-Basta fazer push no seu repositório e ativar o GitHub Pages:
+1. Push the repository to GitHub
+2. Go to **Settings → Pages**
+3. Under *Source*, select `Deploy from a branch` → `main` → `/ (root)`
 
-1. Suba os arquivos para um repositório público no GitHub
-2. Vá em **Settings → Pages**
-3. Em *Source*, selecione `Deploy from a branch` → `main` → `/ (root)`
-4. Aguarde alguns minutos — sua página estará em `https://<usuario>.github.io/<repo>/`
-
----
-
-## Opção 2 — Compilar o Elm (recomendado para manutenção)
-
-### Pré-requisitos
-
-- [Node.js](https://nodejs.org/) instalado
-- Instalar o compilador Elm:
+## Local Preview
 
 ```bash
-npm install -g elm
+python3 -m http.server 8000
 ```
 
-### Compilar
+Then open `http://localhost:8000`.
+
+## Building from Elm (Optional)
+
+Requires [Node.js](https://nodejs.org/) and the Elm compiler (`npm install -g elm`):
 
 ```bash
-elm make src/Main.elm --output=elm.js --optimize
+elm make Main.elm --output=elm.js --optimize
 ```
 
-Então adicione no seu `index.html`:
-
-```html
-<script src="elm.js"></script>
-<script>
-  var app = Elm.Main.init({ node: document.getElementById('app') });
-</script>
-```
-
----
-
-## Personalização
-
-Edite o `index.html` (ou `src/Main.elm`) para atualizar:
-
-- **Nome e dados pessoais** — seção `about`
-- **Experiências** — seção `experience`
-- **Skills e percentuais** — seção `skills`
-- **Links de contato** — seção `contact`
-
----
-
-## Tecnologias
+## Tech
 
 - [Elm 0.19.1](https://elm-lang.org/)
+- Vanilla HTML, CSS & JavaScript
 - JetBrains Mono (Google Fonts)
-- CSS puro com variáveis customizadas
-- Tema: terminal verde retro 🟩
+- Retro green terminal theme 🟩

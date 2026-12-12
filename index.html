@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -93,6 +93,38 @@
       color: var(--green);
       font-size: 13px;
       letter-spacing: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-toggle {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .lang-toggle:hover {
+      border-color: var(--green-dim);
+      color: var(--green);
+      background: var(--green-faint);
+    }
+
+    .lang-toggle .lang-active {
+      color: var(--green);
+      font-weight: 700;
     }
 
     .menu-toggle {
@@ -354,7 +386,7 @@
 
     .skill-name {
       color: var(--amber);
-      min-width: 80px;
+      min-width: 100px;
       flex-shrink: 0;
     }
 
@@ -494,6 +526,7 @@
 
     .tw-line {
       display: flex;
+      align-items: center;
       gap: 0;
       margin-bottom: 2px;
       min-height: 1.75em;
@@ -503,7 +536,7 @@
     .tw-ps1-user  { color: var(--green); font-weight: 700; }
     .tw-ps1-sep   { color: var(--text-dim); }
     .tw-ps1-path  { color: var(--blue); }
-    .tw-ps1-dollar{ color: var(--text-dim); margin-right: 6px; }
+    .tw-ps1-dollar{ color: var(--text-dim); }
 
     .tw-cmd   { color: #e0e0e0; }
     .tw-out   { color: var(--text); padding-left: 0; }
@@ -519,7 +552,7 @@
       height: 14px;
       background: var(--green);
       vertical-align: middle;
-      margin-left: 2px;
+      margin-left: 1px;
       animation: blink 0.9s step-end infinite;
     }
 
@@ -555,7 +588,12 @@
       <span class="dot green"></span>
     </div>
     <div class="header-title">pedro@klein:~$ <span class="blink-cursor">▮</span></div>
-    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <div class="header-actions">
+      <button class="lang-toggle" id="lang-toggle" onclick="toggleLang()" title="Switch language">
+        <span class="lang-active">EN</span> / PT
+      </button>
+      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    </div>
   </div>
   <nav class="terminal-nav" id="nav">
     <button class="nav-item active" onclick="setSection('about', this)"><span class="nav-prefix">&gt; </span>about.sh</button>
@@ -576,153 +614,10 @@
 
 <footer class="terminal-footer">
   <span>pedro@klein:~$ </span>
-  <span class="footer-text">built with Elm · 2026</span>
+  <span class="footer-text">built with Elm · <span id="footer-year"></span></span>
 </footer>
 
 <script>
-  const sections = {
-    about: {
-      path: '~/about',
-      cmd: './about.sh',
-      html: `
-        <div class="section-content">
-
-          <div class="tw-terminal" id="tw-terminal">
-            <div class="tw-titlebar">
-              <div class="tw-dots">
-                <span class="tw-dot r"></span>
-                <span class="tw-dot y"></span>
-                <span class="tw-dot g"></span>
-              </div>
-              <div class="tw-title">bash — pedro@klein</div>
-            </div>
-            <div class="tw-body" id="tw-body">
-              <span class="tw-cursor" id="tw-cursor"></span>
-            </div>
-          </div>
-
-          <div class="divider">────────────────────────────────────────────────────────</div>
-          <p class="comment"># whoami</p>
-          <p class="bio-text">Estudante de Engenharia da Computação com base multidisciplinar — da Mecânica Industrial ao firmware. Apaixonado por sistemas embarcados, desenvolvimento de baixo nível e a integração direta entre hardware e software.</p>
-          <p class="bio-text">Hoje atuando em P&D na Altus, com foco em cibersegurança e infraestrutura. Desenvolvedor versátil, "mão na massa", que gosta de entender como as coisas funcionam por dentro.</p>
-        </div>`
-    },
-
-    experience: {
-      path: '~/experience',
-      cmd: './experience.sh',
-      html: `
-        <div class="section-content">
-          <p class="comment"># histórico de experiências profissionais</p>
-
-          <div class="exp-item">
-            <div class="exp-header">
-              <span class="exp-company">[ Altus ]</span>
-              <span class="exp-badge">● ATIVO</span>
-              <span class="exp-period">02/2026 → presente</span>
-            </div>
-            <div class="exp-role"><span class="prompt-dollar">$ </span>Estagiário de Cibersegurança — P&D</div>
-            <div class="exp-tags">
-              <span class="tag">Cybersecurity</span>
-              <span class="tag">P&D</span>
-              <span class="tag">DevOps</span>
-              <span class="tag">Infraestrutura</span>
-            </div>
-            <p class="exp-desc">Atuação no setor de Pesquisa e Desenvolvimento com foco em cibersegurança. Análise de vulnerabilidades, hardening de sistemas e suporte à infraestrutura do ambiente de desenvolvimento.</p>
-          </div>
-
-          <div class="exp-item">
-            <div class="exp-header">
-              <span class="exp-company">[ Prefeitura de São Leopoldo ]</span>
-              <span class="exp-period">12/2024 → 01/2026</span>
-            </div>
-            <div class="exp-role"><span class="prompt-dollar">$ </span>Estagiário de TI — Redes & Suporte Externo</div>
-            <div class="exp-tags">
-              <span class="tag">Redes</span>
-              <span class="tag">Infraestrutura</span>
-              <span class="tag">Suporte Técnico</span>
-            </div>
-            <p class="exp-desc">Atuação nos setores de redes/infraestrutura e suporte externo. Diagnóstico e solução de problemas em equipamentos e sistemas, manutenção de rede e atendimento técnico.</p>
-          </div>
-
-          <div class="exp-item">
-            <div class="exp-header">
-              <span class="exp-company">[ Luedtke Comunicação Técnica ]</span>
-              <span class="exp-period">06/2023 → 12/2023</span>
-            </div>
-            <div class="exp-role"><span class="prompt-dollar">$ </span>Estagiário — Analista de Catálogo</div>
-            <div class="exp-tags">
-              <span class="tag">Documentação</span>
-              <span class="tag">Controle Técnico</span>
-              <span class="tag">Office</span>
-            </div>
-            <p class="exp-desc">Organização, revisão e controle de documentos técnicos: normas, especificações e certificados. Colaboração com equipes multidisciplinares para garantia de qualidade documental.</p>
-          </div>
-        </div>`
-    },
-
-    skills: {
-      path: '~/skills',
-      cmd: './skills.sh',
-      html: `
-        <div class="section-content">
-          <p class="comment"># stack e competências</p>
-          <div class="skills-grid">
-            <div class="skill-group">
-              <p class="skill-group-title">// Linguagens de Programação</p>
-              ${skillBar('Go',     80)}
-              ${skillBar('Python', 75)}
-              ${skillBar('C',      70)}
-              ${skillBar('Java',   65)}
-            </div>
-            <div class="skill-group">
-              <p class="skill-group-title">// Ferramentas & DevOps</p>
-              ${skillBar('Git',     85)}
-              ${skillBar('Linux',   80)}
-              ${skillBar('Docker',  75)}
-              ${skillBar('Power BI',60)}
-            </div>
-            <div class="skill-group">
-              <p class="skill-group-title">// Engenharia & Design</p>
-              ${skillBar('Pacote Office', 80)}
-              ${skillBar('SolidWorks',    65)}
-              ${skillBar('Autodesk',      60)}
-            </div>
-          </div>
-          <div class="divider">────────────────────────────────────────────────────────</div>
-          <p class="comment"># competências transversais</p>
-          <div class="soft-skills">
-            <div class="soft-skill"><span class="soft-icon">⟩</span>Diagnóstico e solução de problemas técnicos</div>
-            <div class="soft-skill"><span class="soft-icon">⟩</span>Documentação e controle de documentos técnicos</div>
-            <div class="soft-skill"><span class="soft-icon">⟩</span>Comunicação eficaz em equipes multidisciplinares</div>
-            <div class="soft-skill"><span class="soft-icon">⟩</span>Integração hardware/software — sistemas embarcados</div>
-            <div class="soft-skill"><span class="soft-icon">⟩</span>Inglês fluente para ambientes técnicos</div>
-          </div>
-        </div>`
-    },
-
-    contact: {
-      path: '~/contact',
-      cmd: './contact.sh',
-      html: `
-        <div class="section-content">
-          <p class="comment"># canais de contato</p>
-          <div class="contact-list">
-            <div class="contact-item"><span class="key">email     </span><a href="mailto:pedro.klein.sl@gmail.com" class="contact-link">pedro.klein.sl@gmail.com</a></div>
-            <div class="contact-item"><span class="key">github    </span><a href="https://github.com/pedrohenrikle" class="contact-link" target="_blank">github.com/pedrohenrikle</a></div>
-            <div class="contact-item"><span class="key">linkedin  </span><a href="https://www.linkedin.com/in/pedro-klein/" class="contact-link" target="_blank">linkedin.com/in/pedro-klein</a></div>
-          </div>
-          <div class="divider">────────────────────────────────────────────────────────</div>
-          <p class="comment"># mensagem</p>
-          <p class="bio-text">Aberto a oportunidades, colaborações e conversas técnicas. Se quiser trocar ideia sobre cibersegurança, sistemas embarcados ou engenharia, é só chamar.</p>
-          <div class="prompt-line">
-            <span class="prompt-user">pedro@klein</span><span class="prompt-sep">:</span><span class="prompt-path">~/contact</span><span class="prompt-dollar"> $ </span><span class="typing">echo "Vamos construir algo juntos?"</span>
-          </div>
-          <p class="output-text">Vamos construir algo juntos?</p>
-        </div>`
-    }
-  };
-
   function skillBar(name, level) {
     const filled = Math.floor(level / 10);
     const empty  = 10 - filled;
@@ -734,7 +629,476 @@
     </div>`;
   }
 
+  const i18n = {
+    en: {
+      htmlLang: 'en',
+      toggleTitle: 'Switch to Portuguese',
+      toggleHtml: '<span class="lang-active">EN</span> / PT',
+      sections: {
+        about: {
+          path: '~/about',
+          cmd: './about.sh',
+          html: `
+            <div class="section-content">
+
+              <div class="tw-terminal" id="tw-terminal">
+                <div class="tw-titlebar">
+                  <div class="tw-dots">
+                    <span class="tw-dot r"></span>
+                    <span class="tw-dot y"></span>
+                    <span class="tw-dot g"></span>
+                  </div>
+                  <div class="tw-title">bash — pedro@klein</div>
+                </div>
+                <div class="tw-body" id="tw-body">
+                  <span class="tw-cursor" id="tw-cursor"></span>
+                </div>
+              </div>
+
+              <div class="divider">────────────────────────────────────────────────────────</div>
+              <p class="comment"># whoami</p>
+              <p class="bio-text">Computer Engineering student at Unisinos with a multidisciplinary background — from Industrial Mechanics and OT cybersecurity to cloud-native software engineering. I like to understand how things work from their origin, from basic principles up to the complex systems that power our everyday lives.</p>
+              <p class="bio-text">Currently working as an iXp Software Developer at SAP on the Datasphere Integration Services team, building cloud-native data connectivity services with Go, Java, Kafka, Snowflake, BigQuery, SAP HANA, and modern CI/CD and observability practices.</p>
+            </div>`
+        },
+
+        experience: {
+          path: '~/experience',
+          cmd: './experience.sh',
+          html: `
+            <div class="section-content">
+              <p class="comment"># professional experience history</p>
+
+              <div class="exp-item">
+                <div class="exp-header">
+                  <span class="exp-company">[ SAP ]</span>
+                  <span class="exp-badge">● ACTIVE</span>
+                  <span class="exp-period">09/2026 → present</span>
+                </div>
+                <div class="exp-role"><span class="prompt-dollar">$ </span>iXp Software Developer — Datasphere Integration Services</div>
+                <div class="exp-tags">
+                  <span class="tag">Go</span>
+                  <span class="tag">Java</span>
+                  <span class="tag">Kafka</span>
+                  <span class="tag">Cloud-Native</span>
+                  <span class="tag">SAP HANA</span>
+                  <span class="tag">CI/CD</span>
+                </div>
+                <p class="exp-desc">Building cloud-native data connectivity services on the Datasphere Integration Services team. Working with Go, Java, Kafka, Confluent Cloud, Snowflake, BigQuery, SAP HANA, GitHub Actions, Azure Pipelines, and Grafana.</p>
+              </div>
+
+              <div class="exp-item">
+                <div class="exp-header">
+                  <span class="exp-company">[ Altus | Industrial Automation ]</span>
+                  <span class="exp-period">03/2026 → 09/2026</span>
+                </div>
+                <div class="exp-role"><span class="prompt-dollar">$ </span>Data Analyst & Cybersecurity — R&D</div>
+                <div class="exp-tags">
+                  <span class="tag">Cybersecurity</span>
+                  <span class="tag">OT/ICS</span>
+                  <span class="tag">IEC 62443</span>
+                  <span class="tag">Go</span>
+                  <span class="tag">Python</span>
+                  <span class="tag">rsyslog</span>
+                </div>
+                <p class="exp-desc">Conducted penetration testing and security validation on industrial PLCs and UCPs, comparative IEC 62351 analysis across IEDs/RTUs (SEL, Siemens, ABB, Schneider), OT/ICS security checklists and threat modeling for FPSO/offshore environments (IEC 62443), centralized OT log management with rsyslog, and security test automation in Go and Python.</p>
+              </div>
+
+              <div class="exp-item">
+                <div class="exp-header">
+                  <span class="exp-company">[ São Leopoldo City Hall ]</span>
+                  <span class="exp-period">12/2024 → 01/2026</span>
+                </div>
+                <div class="exp-role"><span class="prompt-dollar">$ </span>IT Intern — Computer Infrastructure & Networks</div>
+                <div class="exp-tags">
+                  <span class="tag">Networking</span>
+                  <span class="tag">VLANs</span>
+                  <span class="tag">Linux</span>
+                  <span class="tag">Infrastructure</span>
+                  <span class="tag">Firewall</span>
+                </div>
+                <p class="exp-desc">Designed and implemented VLANs for network segmentation and security, maintained and configured switches and routers, diagnosed hardware and network issues, and configured DHCP, DNS, and firewall services on routers, switches, and Linux VMs.</p>
+              </div>
+
+              <div class="exp-item">
+                <div class="exp-header">
+                  <span class="exp-company">[ Luedtke Technical Communication ]</span>
+                  <span class="exp-period">06/2023 → 12/2023</span>
+                </div>
+                <div class="exp-role"><span class="prompt-dollar">$ </span>Intern — Catalog Analyst</div>
+                <div class="exp-tags">
+                  <span class="tag">Documentation</span>
+                  <span class="tag">Python</span>
+                  <span class="tag">Power BI</span>
+                  <span class="tag">R&D</span>
+                </div>
+                <p class="exp-desc">Resolved support requests from CNH Industrial dealers, performed manufacturing and modeling changes in product part catalogs, pioneered R&D initiatives in the catalog sector, and built interactive maintenance solutions using Python and Power BI.</p>
+              </div>
+            </div>`
+        },
+
+        skills: {
+          path: '~/skills',
+          cmd: './skills.sh',
+          html: `
+            <div class="section-content">
+              <p class="comment"># stack & competencies</p>
+              <div class="skills-grid">
+                <div class="skill-group">
+                  <p class="skill-group-title">// Languages</p>
+                  ${skillBar('Go',      85)}
+                  ${skillBar('Java',    80)}
+                  ${skillBar('Python',  75)}
+                  ${skillBar('C / C++', 70)}
+                </div>
+                <div class="skill-group">
+                  <p class="skill-group-title">// Data & Cloud</p>
+                  ${skillBar('Kafka',     75)}
+                  ${skillBar('Confluent', 70)}
+                  ${skillBar('Snowflake', 70)}
+                  ${skillBar('BigQuery',  70)}
+                  ${skillBar('SAP HANA',  70)}
+                </div>
+                <div class="skill-group">
+                  <p class="skill-group-title">// DevOps & Observability</p>
+                  ${skillBar('Git / GHA', 85)}
+                  ${skillBar('Linux',     85)}
+                  ${skillBar('Docker',    80)}
+                  ${skillBar('Azure CI',  75)}
+                  ${skillBar('Grafana',   70)}
+                </div>
+                <div class="skill-group">
+                  <p class="skill-group-title">// Infra & Engineering</p>
+                  ${skillBar('Cluster Orch', 75)}
+                  ${skillBar('OT/ICS Sec',   75)}
+                  ${skillBar('Networking',   75)}
+                </div>
+              </div>
+              <div class="divider">────────────────────────────────────────────────────────</div>
+              <p class="comment"># core competencies</p>
+              <div class="soft-skills">
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Cloud-native services & data connectivity</div>
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Cluster orchestration, CI/CD & observability</div>
+                <div class="soft-skill"><span class="soft-icon">⟩</span>OT/ICS cybersecurity (IEC 62443 / IEC 62351) & networking</div>
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Complex technical troubleshooting & problem solving</div>
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Native Portuguese, professional English & basic French</div>
+              </div>
+            </div>`
+        },
+
+        contact: {
+          path: '~/contact',
+          cmd: './contact.sh',
+          html: `
+            <div class="section-content">
+              <p class="comment"># contact channels</p>
+              <div class="contact-list">
+                <div class="contact-item"><span class="key">email     </span><a href="mailto:pedro.klein.sl@gmail.com" class="contact-link">pedro.klein.sl@gmail.com</a></div>
+                <div class="contact-item"><span class="key">github    </span><a href="https://github.com/pedrohenrikle" class="contact-link" target="_blank">github.com/pedrohenrikle</a></div>
+                <div class="contact-item"><span class="key">linkedin  </span><a href="https://www.linkedin.com/in/pedro-klein/" class="contact-link" target="_blank">linkedin.com/in/pedro-klein</a></div>
+              </div>
+              <div class="divider">────────────────────────────────────────────────────────</div>
+              <p class="comment"># message</p>
+              <p class="bio-text">Open to collaborations and technical conversations. If you'd like to talk about software engineering, cloud-native data, DevOps, or cybersecurity, feel free to reach out.</p>
+              <div class="prompt-line">
+                <span class="prompt-user">pedro@klein</span><span class="prompt-sep">:</span><span class="prompt-path">~/contact</span><span class="prompt-dollar"> $ </span><span class="typing">echo "Let's build something together?"</span>
+              </div>
+              <p class="output-text">Let's build something together?</p>
+            </div>`
+        }
+      },
+      twScript: [
+        { type: 'cmd', text: 'whoami', delay: 200 },
+        { type: 'ascii', lines: [
+          '  ██████╗ ███████╗██████╗ ██████╗  ██████╗ ',
+          '  ██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔═══██╗',
+          '  ██████╔╝█████╗  ██║  ██║██████╔╝██║   ██║',
+          '  ██╔═══╝ ██╔══╝  ██║  ██║██╔══██╗██║   ██║',
+          '  ██║     ███████╗██████╔╝██║  ██║╚██████╔╝',
+          '  ╚═╝     ╚══════╝╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ',
+        ]},
+
+        { type: 'cmd', text: 'cat /etc/pedro-release', delay: 550 },
+        { type: 'out', text: 'NAME="Pedro Henrique Fermino Klein"',              cls: 'amber' },
+        { type: 'out', text: 'VERSION="27.01 LTS (Computer Engineering)"',       cls: 'amber' },
+        { type: 'out', text: 'ROLE="iXp Software Developer @ SAP"',              cls: 'amber' },
+        { type: 'out', text: 'LOCALE="pt_BR.UTF-8 | en_US.UTF-8 | fr_FR.UTF-8"', cls: 'amber' },
+
+        { type: 'cmd', text: 'ls -1 ~/skills/', delay: 600 },
+        { type: 'out', text: 'go/         java/       python/     c/c++/',      cls: 'blue' },
+        { type: 'out', text: 'kafka/      snowflake/  bigquery/   sap-hana/',   cls: 'blue' },
+        { type: 'out', text: 'docker/     linux/      gh-actions/ azure-ci/',   cls: 'blue' },
+        { type: 'out', text: 'grafana/    confluent/  devops/     cybersec/',   cls: 'blue' },
+
+        { type: 'cmd', text: 'systemctl status career.service', delay: 700 },
+        { type: 'out', text: '● career.service - Pedro Klein Professional Status', cls: 'green' },
+        { type: 'out', text: '     Loaded: loaded (/etc/career.conf; enabled)',     cls: 'dim' },
+        { type: 'out', text: '     Active: active (running) since 09/2026',        cls: 'dim' },
+        { type: 'out', text: '    Company: SAP — Datasphere Integration Services', cls: 'dim' },
+        { type: 'out', text: '     Uptime: building cloud-native data services',    cls: 'dim' },
+
+        { type: 'cmd', text: 'cat ~/.contact', delay: 600 },
+        { type: 'out', text: 'email    pedro.klein.sl@gmail.com' },
+        { type: 'out', text: 'github   github.com/pedrohenrikle' },
+        { type: 'out', text: 'linkedin linkedin.com/in/pedro-klein' },
+
+        { type: 'cmd', text: '', delay: 350 },
+      ]
+    },
+
+    pt: {
+      htmlLang: 'pt-BR',
+      toggleTitle: 'Mudar para Inglês',
+      toggleHtml: 'EN / <span class="lang-active">PT</span>',
+      sections: {
+        about: {
+          path: '~/about',
+          cmd: './about.sh',
+          html: `
+            <div class="section-content">
+
+              <div class="tw-terminal" id="tw-terminal">
+                <div class="tw-titlebar">
+                  <div class="tw-dots">
+                    <span class="tw-dot r"></span>
+                    <span class="tw-dot y"></span>
+                    <span class="tw-dot g"></span>
+                  </div>
+                  <div class="tw-title">bash — pedro@klein</div>
+                </div>
+                <div class="tw-body" id="tw-body">
+                  <span class="tw-cursor" id="tw-cursor"></span>
+                </div>
+              </div>
+
+              <div class="divider">────────────────────────────────────────────────────────</div>
+              <p class="comment"># whoami</p>
+              <p class="bio-text">Estudante de Engenharia da Computação na Unisinos com base multidisciplinar — da Mecânica Industrial e cibersegurança OT ao desenvolvimento de software cloud-native. Gosto de entender como as coisas funcionam desde a origem, dos fundamentos até os sistemas complexos que sustentam o dia a dia.</p>
+              <p class="bio-text">Atualmente atuando como iXp Software Developer na SAP, no time de Datasphere Integration Services, construindo serviços cloud-native de conectividade de dados com Go, Java, Kafka, Snowflake, BigQuery, SAP HANA e práticas modernas de CI/CD e observabilidade.</p>
+            </div>`
+        },
+
+        experience: {
+          path: '~/experience',
+          cmd: './experience.sh',
+          html: `
+            <div class="section-content">
+              <p class="comment"># histórico de experiências profissionais</p>
+
+              <div class="exp-item">
+                <div class="exp-header">
+                  <span class="exp-company">[ SAP ]</span>
+                  <span class="exp-badge">● ATIVO</span>
+                  <span class="exp-period">09/2026 → presente</span>
+                </div>
+                <div class="exp-role"><span class="prompt-dollar">$ </span>iXp Software Developer — Datasphere Integration Services</div>
+                <div class="exp-tags">
+                  <span class="tag">Go</span>
+                  <span class="tag">Java</span>
+                  <span class="tag">Kafka</span>
+                  <span class="tag">Cloud-Native</span>
+                  <span class="tag">SAP HANA</span>
+                  <span class="tag">CI/CD</span>
+                </div>
+                <p class="exp-desc">Desenvolvimento de serviços cloud-native de conectividade de dados no time de Datasphere Integration Services. Atuação com Go, Java, Kafka, Confluent Cloud, Snowflake, BigQuery, SAP HANA, GitHub Actions, Azure Pipelines e Grafana.</p>
+              </div>
+
+              <div class="exp-item">
+                <div class="exp-header">
+                  <span class="exp-company">[ Altus | Automação Industrial ]</span>
+                  <span class="exp-period">03/2026 → 09/2026</span>
+                </div>
+                <div class="exp-role"><span class="prompt-dollar">$ </span>Analista de Dados & Cibersegurança — P&D</div>
+                <div class="exp-tags">
+                  <span class="tag">Cybersecurity</span>
+                  <span class="tag">OT/ICS</span>
+                  <span class="tag">IEC 62443</span>
+                  <span class="tag">Go</span>
+                  <span class="tag">Python</span>
+                  <span class="tag">rsyslog</span>
+                </div>
+                <p class="exp-desc">Testes de penetração e validação de segurança em CLPs e UCPs industriais, análise comparativa IEC 62351 em IEDs/RTUs (SEL, Siemens, ABB, Schneider), checklists e threat modeling OT/ICS para ambientes FPSO/offshore (IEC 62443), centralização de logs com rsyslog e automação de testes de segurança em Go e Python.</p>
+              </div>
+
+              <div class="exp-item">
+                <div class="exp-header">
+                  <span class="exp-company">[ Prefeitura de São Leopoldo ]</span>
+                  <span class="exp-period">12/2024 → 01/2026</span>
+                </div>
+                <div class="exp-role"><span class="prompt-dollar">$ </span>Estagiário de TI — Infraestrutura & Redes</div>
+                <div class="exp-tags">
+                  <span class="tag">Redes</span>
+                  <span class="tag">VLANs</span>
+                  <span class="tag">Linux</span>
+                  <span class="tag">Infraestrutura</span>
+                  <span class="tag">Firewall</span>
+                </div>
+                <p class="exp-desc">Projeto e implementação de VLANs para segmentação e segurança de rede, manutenção e configuração de switches e roteadores, diagnóstico de hardware e rede, e configuração de DHCP, DNS e firewall em roteadores, switches e VMs Linux.</p>
+              </div>
+
+              <div class="exp-item">
+                <div class="exp-header">
+                  <span class="exp-company">[ Luedtke Comunicação Técnica ]</span>
+                  <span class="exp-period">06/2023 → 12/2023</span>
+                </div>
+                <div class="exp-role"><span class="prompt-dollar">$ </span>Estagiário — Analista de Catálogo</div>
+                <div class="exp-tags">
+                  <span class="tag">Documentação</span>
+                  <span class="tag">Python</span>
+                  <span class="tag">Power BI</span>
+                  <span class="tag">P&D</span>
+                </div>
+                <p class="exp-desc">Atendimento a demandas de concessionárias CNH Industrial, alterações de manufatura e modelagem em catálogos técnicos de peças, apoio à frente de P&D no setor e desenvolvimento de soluções interativas de manutenção com Python e Power BI.</p>
+              </div>
+            </div>`
+        },
+
+        skills: {
+          path: '~/skills',
+          cmd: './skills.sh',
+          html: `
+            <div class="section-content">
+              <p class="comment"># stack e competências</p>
+              <div class="skills-grid">
+                <div class="skill-group">
+                  <p class="skill-group-title">// Linguagens</p>
+                  ${skillBar('Go',      85)}
+                  ${skillBar('Java',    80)}
+                  ${skillBar('Python',  75)}
+                  ${skillBar('C / C++', 70)}
+                </div>
+                <div class="skill-group">
+                  <p class="skill-group-title">// Dados & Cloud</p>
+                  ${skillBar('Kafka',     75)}
+                  ${skillBar('Confluent', 70)}
+                  ${skillBar('Snowflake', 70)}
+                  ${skillBar('BigQuery',  70)}
+                  ${skillBar('SAP HANA',  70)}
+                </div>
+                <div class="skill-group">
+                  <p class="skill-group-title">// DevOps & Observabilidade</p>
+                  ${skillBar('Git / GHA', 85)}
+                  ${skillBar('Linux',     85)}
+                  ${skillBar('Docker',    80)}
+                  ${skillBar('Azure CI',  75)}
+                  ${skillBar('Grafana',   70)}
+                </div>
+                <div class="skill-group">
+                  <p class="skill-group-title">// Infra & Engenharia</p>
+                  ${skillBar('Cluster Orch', 75)}
+                  ${skillBar('OT/ICS Sec',   75)}
+                  ${skillBar('Redes/VLAN',   75)}
+                </div>
+              </div>
+              <div class="divider">────────────────────────────────────────────────────────</div>
+              <p class="comment"># competências transversais</p>
+              <div class="soft-skills">
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Serviços cloud-native e conectividade de dados</div>
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Orquestração de clusters, CI/CD e observabilidade</div>
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Cibersegurança OT/ICS (IEC 62443 / IEC 62351) e redes</div>
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Diagnóstico e solução de problemas técnicos complexos</div>
+                <div class="soft-skill"><span class="soft-icon">⟩</span>Inglês profissional (e francês básico) em ambientes técnicos</div>
+              </div>
+            </div>`
+        },
+
+        contact: {
+          path: '~/contact',
+          cmd: './contact.sh',
+          html: `
+            <div class="section-content">
+              <p class="comment"># canais de contato</p>
+              <div class="contact-list">
+                <div class="contact-item"><span class="key">email     </span><a href="mailto:pedro.klein.sl@gmail.com" class="contact-link">pedro.klein.sl@gmail.com</a></div>
+                <div class="contact-item"><span class="key">github    </span><a href="https://github.com/pedrohenrikle" class="contact-link" target="_blank">github.com/pedrohenrikle</a></div>
+                <div class="contact-item"><span class="key">linkedin  </span><a href="https://www.linkedin.com/in/pedro-klein/" class="contact-link" target="_blank">linkedin.com/in/pedro-klein</a></div>
+              </div>
+              <div class="divider">────────────────────────────────────────────────────────</div>
+              <p class="comment"># mensagem</p>
+              <p class="bio-text">Aberto a colaborações e conversas técnicas. Se quiser trocar ideia sobre engenharia de software, dados cloud-native, DevOps ou cibersegurança, é só chamar.</p>
+              <div class="prompt-line">
+                <span class="prompt-user">pedro@klein</span><span class="prompt-sep">:</span><span class="prompt-path">~/contact</span><span class="prompt-dollar"> $ </span><span class="typing">echo "Vamos construir algo juntos?"</span>
+              </div>
+              <p class="output-text">Vamos construir algo juntos?</p>
+            </div>`
+        }
+      },
+      twScript: [
+        { type: 'cmd', text: 'whoami', delay: 200 },
+        { type: 'ascii', lines: [
+          '  ██████╗ ███████╗██████╗ ██████╗  ██████╗ ',
+          '  ██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔═══██╗',
+          '  ██████╔╝█████╗  ██║  ██║██████╔╝██║   ██║',
+          '  ██╔═══╝ ██╔══╝  ██║  ██║██╔══██╗██║   ██║',
+          '  ██║     ███████╗██████╔╝██║  ██║╚██████╔╝',
+          '  ╚═╝     ╚══════╝╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ',
+        ]},
+
+        { type: 'cmd', text: 'cat /etc/pedro-release', delay: 550 },
+        { type: 'out', text: 'NAME="Pedro Henrique Fermino Klein"',              cls: 'amber' },
+        { type: 'out', text: 'VERSION="27.01 LTS (Engenharia da Computação)"',   cls: 'amber' },
+        { type: 'out', text: 'ROLE="iXp Software Developer @ SAP"',              cls: 'amber' },
+        { type: 'out', text: 'LOCALE="pt_BR.UTF-8 | en_US.UTF-8 | fr_FR.UTF-8"', cls: 'amber' },
+
+        { type: 'cmd', text: 'ls -1 ~/skills/', delay: 600 },
+        { type: 'out', text: 'go/         java/       python/     c/c++/',      cls: 'blue' },
+        { type: 'out', text: 'kafka/      snowflake/  bigquery/   sap-hana/',   cls: 'blue' },
+        { type: 'out', text: 'docker/     linux/      gh-actions/ azure-ci/',   cls: 'blue' },
+        { type: 'out', text: 'grafana/    confluent/  devops/     cybersec/',   cls: 'blue' },
+
+        { type: 'cmd', text: 'systemctl status career.service', delay: 700 },
+        { type: 'out', text: '● career.service - Pedro Klein Status Profissional', cls: 'green' },
+        { type: 'out', text: '     Loaded: loaded (/etc/career.conf; enabled)',     cls: 'dim' },
+        { type: 'out', text: '     Active: active (running) desde 09/2026',        cls: 'dim' },
+        { type: 'out', text: '    Company: SAP — Datasphere Integration Services', cls: 'dim' },
+        { type: 'out', text: '     Uptime: construindo serviços cloud-native',     cls: 'dim' },
+
+        { type: 'cmd', text: 'cat ~/.contact', delay: 600 },
+        { type: 'out', text: 'email    pedro.klein.sl@gmail.com' },
+        { type: 'out', text: 'github   github.com/pedrohenrikle' },
+        { type: 'out', text: 'linkedin linkedin.com/in/pedro-klein' },
+
+        { type: 'cmd', text: '', delay: 350 },
+      ]
+    }
+  };
+
+  let currentLang    = 'en';
   let currentSection = 'about';
+
+  function renderSection(id, animate) {
+    const s = i18n[currentLang].sections[id];
+    document.getElementById('prompt').innerHTML =
+      `<span class="prompt-user">pedro@klein</span><span class="prompt-sep">:</span><span class="prompt-path">${s.path}</span><span class="prompt-dollar"> $</span><span class="prompt-cmd"> ${s.cmd}</span>`;
+
+    const out = document.getElementById('output');
+    if (animate) {
+      out.style.opacity = 0;
+      setTimeout(() => {
+        out.innerHTML = s.html;
+        out.style.opacity = 1;
+        out.style.transition = 'opacity 0.25s';
+      }, 80);
+    } else {
+      out.innerHTML = s.html;
+    }
+  }
+
+  function updateLangUI() {
+    const pack = i18n[currentLang];
+    document.documentElement.lang = pack.htmlLang;
+    const btn = document.getElementById('lang-toggle');
+    if (btn) {
+      btn.innerHTML = pack.toggleHtml;
+      btn.title = pack.toggleTitle;
+    }
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'en' ? 'pt' : 'en';
+    updateLangUI();
+    renderSection(currentSection, true);
+  }
 
   function setSection(id, btn) {
     if (id === currentSection) { closeMenu(); return; }
@@ -747,18 +1111,7 @@
     btn.classList.add('active');
     btn.querySelector('.nav-prefix').textContent = '> ';
 
-    const s = sections[id];
-    document.getElementById('prompt').innerHTML =
-      `<span class="prompt-user">pedro@klein</span><span class="prompt-sep">:</span><span class="prompt-path">${s.path}</span><span class="prompt-dollar"> $</span><span class="prompt-cmd"> ${s.cmd}</span>`;
-
-    const out = document.getElementById('output');
-    out.style.opacity = 0;
-    setTimeout(() => {
-      out.innerHTML = s.html;
-      out.style.opacity = 1;
-      out.style.transition = 'opacity 0.25s';
-    }, 80);
-
+    renderSection(id, true);
     closeMenu();
   }
 
@@ -774,54 +1127,19 @@
     document.querySelector('.menu-toggle').textContent = '☰';
   }
 
-  // Init
-  document.getElementById('output').innerHTML = sections.about.html;
+  // Init (default: English)
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+  updateLangUI();
+  renderSection(currentSection, false);
 </script>
 
 <script>
 // ── TYPEWRITER ENGINE ──────────────────────────────────────────────────────────
-// Each entry: { type: 'cmd'|'out', text, cls (optional), delay (ms before line) }
+// Each entry: { type: 'cmd'|'out'|'ascii', text, cls (optional), delay (ms before line) }
 // For 'cmd' entries the text is typed char-by-char; 'out' lines appear instantly.
 
-const TW_SCRIPT = [
-  { type: 'cmd', text: 'whoami', delay: 200 },
-  { type: 'ascii', lines: [
-    '  ██████╗ ███████╗██████╗ ██████╗  ██████╗ ',
-    '  ██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔═══██╗',
-    '  ██████╔╝█████╗  ██║  ██║██████╔╝██║   ██║',
-    '  ██╔═══╝ ██╔══╝  ██║  ██║██╔══██╗██║   ██║',
-    '  ██║     ███████╗██████╔╝██║  ██║╚██████╔╝',
-    '  ╚═╝     ╚══════╝╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ',
-  ]},
-
-  { type: 'cmd', text: 'cat /etc/pedro-release', delay: 550 },
-  { type: 'out', text: 'NAME="Pedro Henrique Fermino Klein"',           cls: 'amber' },
-  { type: 'out', text: 'VERSION="26.0 LTS (Engenharia da Computação)"', cls: 'amber' },
-  { type: 'out', text: 'ROLE="Cybersecurity & DevOps Intern @ Altus"',  cls: 'amber' },
-  { type: 'out', text: 'LOCALE="pt_BR.UTF-8 | en_US.UTF-8"',            cls: 'amber' },
-
-  { type: 'cmd', text: 'ls -1 ~/skills/', delay: 600 },
-  { type: 'out', text: 'go/         python/     c/          java/',      cls: 'blue' },
-  { type: 'out', text: 'docker/     git/        linux/      powerbi/',   cls: 'blue' },
-  { type: 'out', text: 'solidworks/ autodesk/   office/',                cls: 'blue' },
-
-  { type: 'cmd', text: 'systemctl status career.service', delay: 700 },
-  { type: 'out', text: '● career.service - Pedro Klein Professional Status', cls: 'green' },
-  { type: 'out', text: '     Loaded: loaded (/etc/career.conf; enabled)',     cls: 'dim' },
-  { type: 'out', text: '     Active: \u001b active (running) since 2026',         cls: 'dim' },
-  { type: 'out', text: '    Company: Altus — P&D / Cybersecurity',             cls: 'dim' },
-  { type: 'out', text: '     Uptime: open to new opportunities',               cls: 'dim' },
-
-  { type: 'cmd', text: 'cat ~/.contact', delay: 600 },
-  { type: 'out', text: 'email    pedro.klein.sl@gmail.com' },
-  { type: 'out', text: 'github   github.com/pedrohenrikle' },
-  { type: 'out', text: 'linkedin linkedin.com/in/pedro-klein' },
-
-  { type: 'cmd', text: '', delay: 350 },
-];
-
 const CHAR_DELAY   = 42;   // ms per character while typing
-const PROMPT_HTML  = `<span class="tw-ps1-user">pedro@klein</span><span class="tw-ps1-sep">:</span><span class="tw-ps1-path">~</span><span class="tw-ps1-dollar"> $&nbsp;</span>`;
+const PROMPT_HTML  = `<span class="tw-ps1-user">pedro@klein</span><span class="tw-ps1-sep">:</span><span class="tw-ps1-path">~</span><span class="tw-ps1-dollar">$&nbsp;</span>`;
 
 let twTimeout = null;
 
@@ -829,6 +1147,8 @@ function startTypewriter() {
   const body   = document.getElementById('tw-body');
   const cursor = document.getElementById('tw-cursor');
   if (!body || !cursor) return;
+
+  const script = i18n[currentLang].twScript;
 
   // clear any running animation
   if (twTimeout) clearTimeout(twTimeout);
@@ -838,8 +1158,8 @@ function startTypewriter() {
   let i = 0;
 
   function nextLine() {
-    if (i >= TW_SCRIPT.length) return;
-    const entry = TW_SCRIPT[i++];
+    if (i >= script.length) return;
+    const entry = script[i++];
     const wait  = entry.delay || 300;
 
     twTimeout = setTimeout(() => {
@@ -860,7 +1180,7 @@ function startTypewriter() {
         pre.style.margin = '2px 0 6px';
         pre.textContent = entry.lines.join('\n');
         wrapper.appendChild(pre);
-        body.insertBefore(wrapper, cursor);
+        body.appendChild(wrapper);
         nextLine();
       } else {
         // output line — appears instantly
@@ -870,21 +1190,22 @@ function startTypewriter() {
         span.className = 'tw-out' + (entry.cls ? ' ' + entry.cls : '');
         span.textContent = entry.text;
         line.appendChild(span);
-        body.insertBefore(line, cursor);
+        body.appendChild(line);
         nextLine();
       }
     }, wait);
   }
 
   function typeCmdLine(text, onDone) {
-    // create the prompt + cmd line
+    // create the prompt + cmd line and keep the blinking cursor inline
     const line = document.createElement('div');
     line.className = 'tw-line';
     line.innerHTML = PROMPT_HTML;
     const cmdSpan = document.createElement('span');
     cmdSpan.className = 'tw-cmd';
     line.appendChild(cmdSpan);
-    body.insertBefore(line, cursor);
+    line.appendChild(cursor);
+    body.appendChild(line);
 
     let ci = 0;
     function typeChar() {
@@ -898,9 +1219,7 @@ function startTypewriter() {
   nextLine();
 }
 
-// Hook into section switch — restart animation when about is shown
-const _origSetSection = setSection;
-// We patch after definition; use MutationObserver on output div instead
+// Hook into section switch & language toggle — restart animation when about is shown
 const _observer = new MutationObserver(() => {
   const tw = document.getElementById('tw-terminal');
   if (tw) {
